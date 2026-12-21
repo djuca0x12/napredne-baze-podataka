@@ -27,10 +27,6 @@ public class AsteroidController : ControllerBase
     }
 
     // Vracanje svih asteroida
-    // Trenutno se vracaju podaci o asteroidu i njegovim prilascima
-    // Razmisliti da li je to potrebno podeliti na 2 metode ovde,
-    // taman da mozemo da inkrementiramo brojac pregleda detalja lakse
-    // i logicnije (u metodi koja vraca detalje?)
     [HttpGet]
     public async Task<ActionResult> GetAllAsteroids()
     {

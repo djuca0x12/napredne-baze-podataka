@@ -60,26 +60,37 @@ public class RedisCacheService
         await _database.KeyDeleteAsync(key);
     }
 
-    // Invalidacija kesiranih podataka
-    // Potpuna invalidacija - sto znaci da cemo obrisati
-    // i podatke koji su posle ucitavanja idalje azurni!
+    // Invalidacija kesiranih podataka.
+    // Nikada ne brisemo TotalViews i TotalSearches.
+    // Ostaju u redisu radi statistike.
     public async Task InvalidateAsteroidCacheAsync(List<string> asteroidIds)
     {
         // Brisanje kesa svih asteroida i svih slicnosti.
         await _database.KeyDeleteAsync("asteroids:all");
-        await _database.KeyDeleteAsync("similarities:all");
+
+        string[] SimilarityCriteria = ["diameter",
+                                        "magnitude",
+                                        "hazard",
+                                        "velocity",
+                                        "missdistance"];
 
         // Brisanje kesa pojedinacnih asteroida i njihovih slicnosti.
         foreach (var id in asteroidIds)
         {
             await _database.KeyDeleteAsync($"asteroid:{id}");
+
+            foreach (var criterion in SimilarityCriteria)
+            {
+                await _database.KeyDeleteAsync($"asteroid:{id}:similar:{criterion}");
+            }
+
+            await _database.KeyDeleteAsync($"asteroid:{id}:views");
         }
 
         // brisanje keša leaderboard-a: prebačeno u metodu koja osvežava leaderboard!
         // await _database.KeyDeleteAsync("leaderboard:largest");
         // await _database.KeyDeleteAsync("leaderboard:fastest");
         // await _database.KeyDeleteAsync("leaderboard:closest");
-
 
         // takođe, keširani rezultati pretrage su ovde invalidirani, odjednom svi!
         // stari ključečvi postanu nevalidni logički promenom verzije, a onda i fizički istekom TTL-a

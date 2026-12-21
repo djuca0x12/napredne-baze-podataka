@@ -46,46 +46,74 @@ public class AsteroidBackgroundService : BackgroundService
                 _logger.LogInformation(
                     "Pocinje preuzimanje podataka sa NASA API-ja.");
 
-                // Preuzimamo asteroide za narednih 7 dana
+                // Preuzimamo asteroide za narednih 7 dana.
                 var newAsteroids = await _nasaService.GetBasicTodayAsteroidsAsync(stoppingToken);
+                var incomingIds = newAsteroids.Select(a => a.Id).Distinct().ToList();
 
-                // Upisujemo nove asteroide i njihove prilaske
+                // Izvlacimo asteroide sa istim ID-em kao pristigli
+                var existingBatch = await _repository.GetAsteroidsByIdsAsync(incomingIds);
+
+                // Na osovnu parametara iznad generisemo informacije o tome
+                // da li je novi asteroid ili azuriran asteroid u pitanju.
+                var (newIds, updatedIds) = FindChanges(newAsteroids, existingBatch);
+
+                // Upisujemo nove asteroide i njihove prilaske.
                 await _repository.SaveAsteroidsAsync(newAsteroids);
 
-                // Brisanje zasterelih podataka iz Neo4J-a
+                // Brisanje zasterelih podataka iz Neo4J-a.
                 var cleanup = await _repository.DeleteExpiredAsteroidsAsync();
 
-                _logger.LogInformation(
-                    "Ciscenje baze zavrseno. " +
-                    "Obrisano asteroida: {DeletedAsteroids}. " +
-                    "Obrisano prilazaka: {DeletedApproaches}.",
-                    cleanup.DeletedAsteroids,
-                    cleanup.DeletedApproaches);
+                // Cuva nma informacije o tome za koje asteroide
+                // trebamo da racunamo slicnosti.
+                var affectedIds = newIds // Dodajemo nove astroide
+                    .Concat(updatedIds) // Dodajemo azurirane asteroide
+                    .Concat(cleanup.DeletedAsteroidIds) // Dodajemo obrisane asteroide
+                    .Distinct(StringComparer.Ordinal)  // Uklanja duplikate
+                    .ToList();
 
-                // Ucitavamo SVE asteroide iz Neo4J baze
-                // RAZMISLITI: Da li je ovo dobro/efikasno?
-                var allAsteroids = await _repository.GetAllAsteroidsAsync();
+                var similarityCount = 0;
 
-                // Racunamo slicnosti izmedju svih mogucih parova asteroida
-                var similarities = _similarityService.CalculateAllSimilarities(allAsteroids);
+                if(affectedIds.Count > 0)
+                {
+                    // Brisemo slicnosti azuriranih asteroida.
+                    await _repository.DeleteSimilaritiesForAsteroidsAsync(affectedIds);
 
-                // Cuvamo ili azuriramo relacije slicnosti
-                await _repository.SaveSimilaritiesAsync(similarities);
+                    // Asteroidi sa kojima cemo porediti dobijenu grupicu asteroida
+                    var allAsteroids = await _repository.GetAllAsteroidsAsync();
+                    // Pravimo jedan HashSet da bi smo imali brzo izvrsavanje Contains-a.
+                    var affectedSet = affectedIds.ToHashSet(StringComparer.Ordinal);
 
-                // Brisemo zastarele podatke iz kesa
-                // todo: da li treba prazniti i redis od zastarelih podataka ili je to automatski?
-                await _cache.InvalidateAsteroidCacheAsync(allAsteroids.Select(a => a.Id).ToList());
+                    // Racunanje slicnosti.
+                    var similarities = _similarityService
+                        .CalculateSimilaritiesForAffected(allAsteroids, affectedSet);
 
-                // popunjavamo i leaderboard nakon učitavanja novih asteroida i brisanja zastarelih
-                await _leaderboards.RebuildLeaderboardsAsync(allAsteroids);
+                    // Cuvanje SIMILAR_TO grana.
+                    await _repository.SaveSimilaritiesAsync(similarities);
+                    similarityCount = similarities.Count;
 
-                _logger.LogInformation(
+                    // Invalidacija kesa.
+                    await _cache.InvalidateAsteroidCacheAsync(affectedIds);
+
+                    // Update LeaderBoard-a.
+                    await _leaderboards.RebuildLeaderboardsAsync(allAsteroids);
+
+                    _logger.LogInformation(
                     "Uspesno obradjeno {NewCount} novih/azuriranih asteroida. " +
                     "Ukupno asteroida u bazi: {TotalCount}. " +
                     "Izracunato slicnosti: {SimilarityCount}.",
                     newAsteroids.Count,
                     allAsteroids.Count,
                     similarities.Count);
+                }
+
+                _logger.LogInformation(
+                    "Ciscenje baze zavrseno. " +
+                    "Obrisano asteroida: {DeletedAsteroids}. " +
+                    "Obrisano prilazaka: {DeletedApproaches}." +
+                    "Izracunato slicnosti: {similarityCount}.",
+                    cleanup.DeletedAsteroids,
+                    cleanup.DeletedApproaches,
+                    similarityCount);
             }
             catch (OperationCanceledException)
                 when (stoppingToken.IsCancellationRequested)
@@ -111,5 +139,47 @@ public class AsteroidBackgroundService : BackgroundService
                 break;
             }
         }
+    }
+
+    private static (List<string> NewIds, List<string> UpdatedIds) FindChanges(
+    List<AsteroidModel> incoming, List<AsteroidModel> existing)
+    {
+        // Pravimo recnik gde je key id asteroida, a value ostali podaci o njemu
+        var existingById = existing.ToDictionary(a => a.Id);
+        var newIds = new List<string>();
+        var updatedIds = new List<string>();
+
+        // Proveravamo da li je asteroid star/nov/azuriran.
+        foreach (var asteroid in incoming)
+        {
+            if (!existingById.TryGetValue(asteroid.Id, out var old))
+                newIds.Add(asteroid.Id);
+            else if (HasChanged(old, asteroid))
+                updatedIds.Add(asteroid.Id);
+        }
+
+        return (newIds, updatedIds);
+    }
+
+    private static bool HasChanged(AsteroidModel old, AsteroidModel current)
+    {
+        // Proveravamo da li je doslo do promene podataka iz modela Asteroid.
+        if (old.Name != current.Name ||
+            old.IsHazardous != current.IsHazardous ||
+            old.DiameterMinKm != current.DiameterMinKm ||
+            old.DiameterMaxKm != current.DiameterMaxKm ||
+            old.AbsoluteMagnitude != current.AbsoluteMagnitude)
+            return true;
+
+        // Proveravamo da li postoji prilazak koji je nov ili izmenjen.
+        // Vraca true ukoliko je doslo do promene nekog prilaska.
+        // Vraca false ukoliko nema promena (imamo asteroid u bazi).
+        return current.Approaches.Any(p => !old.Approaches.Any(x =>
+            x.ApproachId == p.ApproachId &&
+            x.Date == p.Date &&
+            x.EpochDateCloseApproach == p.EpochDateCloseApproach &&
+            x.MissDistance == p.MissDistance &&
+            x.RelativeVelocityKps == p.RelativeVelocityKps &&
+            x.OrbitingBody == p.OrbitingBody));
     }
 }

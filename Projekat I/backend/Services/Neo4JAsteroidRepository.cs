@@ -462,7 +462,7 @@ public class Neo4jAsteroidRepository
                     MATCH (a:Asteroid)
                     WHERE toLower(a.name) CONTAINS toLower($name)
 
-                    OPTIONAL MATCH (a)-[HAS_APPROACH]->(p:Approach)
+                    OPTIONAL MATCH (a)-[:HAS_APPROACH]->(p:Approach)
 
                     RETURN a, collect(p) as approaches
                 """,
@@ -641,12 +641,13 @@ public class Neo4jAsteroidRepository
                 }
 
                 WITH collect(a) AS expiredAsteroids
+                WITH expiredAsteroids, [a IN expiredAsteroids | a.id] AS deletedIds
 
                 FOREACH (a IN expiredAsteroids |
                     DETACH DELETE a
                 )
 
-                RETURN size(expiredAsteroids) AS deletedAsteroids
+                RETURN size(expiredAsteroids) AS deletedAsteroids, deletedIds
                 """);
 
             var asteroidRecord = await asteroidResult.SingleAsync();
@@ -654,11 +655,110 @@ public class Neo4jAsteroidRepository
             int deletedAsteroids =
                 Convert.ToInt32(asteroidRecord["deletedAsteroids"]);
 
+            var deletedAsteroidIds = asteroidRecord["deletedIds"]
+                .As<List<object>>()
+                .Where(x => x != null)
+                .Select(x => x.ToString()!)
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+
             return new CleanupResult
             {
                 DeletedApproaches = deletedApproaches,
                 DeletedAsteroids = deletedAsteroids,
+                DeletedAsteroidIds = deletedAsteroidIds
             };
+        });
+    }
+
+    // Koristimo je da nam vrati grupu asteroida i njihovih prilazaka
+    // da bi smo to iskoristili prilikom procene koji asteroid je nov, a
+    // koji azuriran.
+    public async Task<List<AsteroidModel>> GetAsteroidsByIdsAsync(List<string> ids)
+    {
+        if (ids is null || ids.Count == 0)
+            return new List<AsteroidModel>();
+
+        await using var session = _driver.AsyncSession();
+
+        return await session.ExecuteReadAsync(async tx =>
+        {
+            var result = await tx.RunAsync(
+                """
+                MATCH (a:Asteroid)
+                WHERE a.id IN $ids
+                OPTIONAL MATCH (a)-[:HAS_APPROACH]->(p:Approach)
+                RETURN a, collect(p) AS approaches
+                """,
+                new { ids });
+
+            var records = await result.ToListAsync();
+            var asteroids = new List<AsteroidModel>();
+
+            foreach (var record in records)
+            {
+                var node = record["a"].As<INode>();
+
+                var asteroid = new AsteroidModel
+                {
+                    Id = node.Properties["id"].As<string>(),
+                    Name = node.Properties["name"].As<string>(),
+                    DiameterMinKm = Convert.ToDouble(node.Properties["diameterMinKm"]),
+                    DiameterMaxKm = Convert.ToDouble(node.Properties["diameterMaxKm"]),
+                    AbsoluteMagnitude = Convert.ToDouble(node.Properties["absoluteMagnitude"]),
+                    IsHazardous = Convert.ToBoolean(node.Properties["isHazardous"])
+                };
+
+                foreach (var p in record["approaches"].As<List<INode>>())
+                {
+                    if (p == null)
+                        continue;
+
+                    asteroid.Approaches.Add(new ApproachModel
+                    {
+                        ApproachId = p.Properties["approachId"].As<string>(),
+                        Date = p.Properties["date"].As<string>(),
+                        EpochDateCloseApproach = Convert.ToInt64(p.Properties["epochDateCloseApproach"]),
+                        MissDistance = Convert.ToDouble(p.Properties["missDistance"]),
+                        RelativeVelocityKps = Convert.ToDouble(p.Properties["relativeVelocityKps"]),
+                        OrbitingBody = p.Properties["orbitingBody"].As<string>()
+                    });
+                }
+
+                asteroids.Add(asteroid);
+            }
+
+            return asteroids;
+        });
+    }
+
+    // Brise sve SIMILAR_TO relacije povezane sa prosleđenim ID-jevima asteroida
+    // (u oba smera, da ne ostanu zastarele ili siroce relacije).
+    public async Task DeleteSimilaritiesForAsteroidsAsync(
+        IEnumerable<string> asteroidIds)
+    {
+        var distinctIds = asteroidIds?
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        if (distinctIds is null || distinctIds.Count == 0)
+            return;
+
+        await using var session = _driver.AsyncSession();
+
+        await session.ExecuteWriteAsync(async tx =>
+        {
+            var result = await tx.RunAsync(
+                """
+                UNWIND $ids AS id
+                MATCH (a:Asteroid {id: id})-[r:SIMILAR_TO]-()
+                DELETE r
+                """,
+                new { ids = distinctIds });
+
+            await result.ConsumeAsync();
         });
     }
 }

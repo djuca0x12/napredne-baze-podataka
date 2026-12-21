@@ -44,7 +44,16 @@ public class SimilarityController : ControllerBase
                 );
 
                 _logger.LogInformation("Sličnosti pročitane iz Neo4j baze");
-                // todo: upis u keš?
+                
+                if (similarities != null && similarities.Count > 0)
+                {
+                    await _cache.SetAsync(
+                        key,
+                        similarities,
+                        TimeSpan.FromMinutes(30)
+                    );
+                }
+
             }
             catch (ArgumentException)
             {

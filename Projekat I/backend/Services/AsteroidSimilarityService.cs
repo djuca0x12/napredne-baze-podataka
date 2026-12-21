@@ -154,4 +154,38 @@ public class AsteroidSimilarityService
 
         return similarities;
     }
+
+    public List<AsteroidSimilarityModel> CalculateSimilaritiesForAffected(
+    List<AsteroidModel> allAsteroids,
+    IReadOnlySet<string> affectedIds)
+    {
+        var similarities = new List<AsteroidSimilarityModel>();
+        var seenPairs = new HashSet<(string, string)>();
+
+        // affectedIds su u obliku string
+        // tako da njihov ID izvlacimo iz allAsteroids!
+        var affectedAsteroids = allAsteroids
+            .Where(a => affectedIds.Contains(a.Id))
+            .ToList();
+
+        foreach (var affected in affectedAsteroids)
+        {
+            foreach (var other in allAsteroids)
+            {
+                if (affected.Id == other.Id)
+                    continue;
+
+                var pair = string.CompareOrdinal(affected.Id, other.Id) < 0
+                    ? (affected.Id, other.Id)
+                    : (other.Id, affected.Id);
+
+                if (!seenPairs.Add(pair))
+                    continue;
+
+                similarities.Add(CalculateSimilarity(affected, other));
+            }
+        }
+
+        return similarities;
+    }
 }

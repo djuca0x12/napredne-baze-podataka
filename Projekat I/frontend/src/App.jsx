@@ -79,7 +79,7 @@ export default function App() {
 
             } catch (err) {
                 if (err.name !== 'AbortError') {
-                    console.error('Asteroid fetch error:', err);
+                    //console.error('Asteroid fetch error:', err);
                     setError(err.message);
                 }
             } finally {

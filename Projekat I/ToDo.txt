@@ -1,15 +1,6 @@
-5. Promeniti vreme preuzimanja podataka u fajlu ASteroidBackgroundService
-    trenutno se podaci o asteroidima preuzimaju na 24h.                                           
-   Upisuju se u bazu, zajedno sa prilazima => grana Approach
-   Povezuju se sa slicnim asteroidima => SIMILAR_TO
-
 11. Da li cemo podatke za brojace i generalno kes da cuvamo u Neo4J?
     -Trenutno ne, tako da su na primer brojaci (kao i sve ostalo) aktuelni dok  
     aplikacija radi i TTL ne istekne.
-
-12. Kontroleri prvo pristupaju kesu za podakte, pa ukoliko ih tamo ima
-    vracamo ih odatle, ukoliko ih nema trazimo ih u bazi, azuriramo kes
-    i vracamo!
 
 15. Proveriti invalidaciju kesa za redis (RedisCacheService). 
     -similarities
@@ -18,8 +9,8 @@
 
 24. Ispisati smisleniji tekst za celu aplikaciju
 
-25. K-Means algoritam za klasterovanje čvorova
-
 26. Simulacija promene vrednosti za asteroide iz leaderboard-a
 
 28. deployment?
+
+29. Front: Datum prilaska, hazard, hazard slicnost, magnituda slicnost
