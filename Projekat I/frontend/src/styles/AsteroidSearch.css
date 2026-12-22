@@ -26,17 +26,6 @@
     line-height: 1;
 }
 
-.search-demo-tag {
-    margin-left: 0.35rem;
-    padding: 0.18rem 0.4rem;
-    border: 1px solid rgba(251, 191, 36, 0.25);
-    border-radius: 4px;
-    color: #fcd34d;
-    background: rgba(245, 158, 11, 0.08);
-    font-size: 0.58rem;
-    letter-spacing: 0.06em;
-}
-
 .search-title {
     margin: 0;
     color: var(--space-text);
@@ -164,12 +153,6 @@
     to {
         transform: rotate(360deg);
     }
-}
-
-.search-hint {
-    margin: -0.55rem 0 0;
-    color: var(--space-text-subtle);
-    font: 0.68rem/1.5 "DM Mono", monospace;
 }
 
 .search-feedback:empty {

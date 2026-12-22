@@ -6,35 +6,43 @@ namespace WebTemplate.Services;
 public class RedisStatisticsService
 {
     private readonly IDatabase _database;
+    // jedinstveni identifikator svake sesije
+    private readonly string _sessionId = Guid.NewGuid().ToString("N");
 
     public RedisStatisticsService(IConnectionMultiplexer redis)
     {
         _database = redis.GetDatabase();
     }
 
+    // za svako pokretanje aplikacije se generišu zasebni brojači pregleda/pretrage po asteroidima
+    // pozivamo ove metode svuda gde nam treba neki od tih Redis ključeva
+    private string GetSessionViewsKey(string id) =>
+    $"session:{_sessionId}:asteroid:{id}:views";
+    private string GetSessionSearchesKey(string id) =>
+        $"session:{_sessionId}:asteroid:{id}:searches";
+
     // Povecanje otvaranja detalja asteroida,
     // Sto automatski treba da poveca i brojac za ukupno otvaranja detalja svih asteroida.
     public async Task IncrementAsteroidViewsAsync(string id)
     {
-        // šta ako jedan inkrement prođe, a drugi ne?
         await _database.StringIncrementAsync(
-            $"asteroid:{id}:views"
-        );
+             GetSessionViewsKey(id)
+         );
 
         await _database.StringIncrementAsync(
             "stats:totalViews"
         );
     }
 
-    // Povecava broj pretraga konkretnog asteroida.
+    // povećava broj pretraga konkretnog asteroida
     public async Task IncrementAsteroidSearchesAsync(string id)
     {
         await _database.StringIncrementAsync(
-            $"asteroid:{id}:searches"
+            GetSessionSearchesKey(id)
         );
     }
 
-    // Povecava ukupan broj uspesnih zahteva za pretragu.
+    // povećava ukupan broj uspešnih zahteva za pretragu
     public async Task IncrementTotalSearchesAsync()
     {
         await _database.StringIncrementAsync(
@@ -46,7 +54,7 @@ public class RedisStatisticsService
     public async Task<long> GetAsteroidViewsAsync(string id)
     {
         var value = await _database.StringGetAsync(
-            $"asteroid:{id}:views"
+            GetSessionViewsKey(id)
         );
 
         return value.IsNullOrEmpty ? 0 : (long)value;
@@ -56,7 +64,7 @@ public class RedisStatisticsService
     public async Task<long> GetAsteroidSearchesAsync(string id)
     {
         var value = await _database.StringGetAsync(
-            $"asteroid:{id}:searches"
+            GetSessionSearchesKey(id)
         );
 
         return value.IsNullOrEmpty ? 0 : (long)value;

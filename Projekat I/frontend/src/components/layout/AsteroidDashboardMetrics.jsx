@@ -1,4 +1,3 @@
-
 import React from 'react';
 import '../../styles/AsteroidDashboardMetrics.css';
 
@@ -10,13 +9,6 @@ export default function AsteroidDashboardMetrics({
     totalSearches = 0,
     statisticsLoading = false
 }) {
-    const apiLimit = 1000;
-
-    const usage = Math.min(
-        Math.max((apiCalls / apiLimit) * 100, 0),
-        100
-    );
-
     const views = Math.max(0, totalViews);
     const searches = Math.max(0, totalSearches);
 
@@ -74,7 +66,6 @@ export default function AsteroidDashboardMetrics({
                     </p>
                 </article>
 
-
                 {/* Tracked asteroids */}
                 <article className="metric-card">
                     <div className="metric-header">
@@ -102,74 +93,14 @@ export default function AsteroidDashboardMetrics({
                     </p>
                 </article>
 
-                {/* Total asteroid views */}
-                <article className="metric-card metric-card--views">
-                    <div className="metric-header">
-                        <span className="metric-title">
-                            Total asteroid views
-                        </span>
-
-                        <span
-                            className="metric-symbol metric-symbol--views"
-                            aria-hidden="true"
-                        >
-                            ◉
-                        </span>
-                    </div>
-
-                    <div className="metric-value-row">
-                        <span className="metric-number text-cyan">
-                            {displayStat(views)}
-                        </span>
-
-                        <span className="metric-trend">
-                            All time
-                        </span>
-                    </div>
-
-                    <p className="metric-description">
-                        Total detail-page views across all asteroids
-                    </p>
-                </article>
-
-                {/* Total asteroid searches */}
-                <article className="metric-card metric-card--searches">
-                    <div className="metric-header">
-                        <span className="metric-title">
-                            Total searches
-                        </span>
-
-                        <span
-                            className="metric-symbol metric-symbol--search"
-                            aria-hidden="true"
-                        >
-                            ⌕
-                        </span>
-                    </div>
-
-                    <div className="metric-value-row">
-                        <span className="metric-number text-cyan">
-                            {displayStat(searches)}
-                        </span>
-
-                        <span className="metric-trend">
-                            All time
-                        </span>
-                    </div>
-
-                    <p className="metric-description">
-                        Successfully recorded asteroid searches
-                    </p>
-                </article>
-
             </div>
 
-            {/* Activity comparison */}
+            {/* All-time activity comparison */}
             <article className="metric-card activity-card">
                 <div className="activity-header">
                     <div>
                         <span className="metric-title">
-                            APPLICATION ACTIVITY
+                            ALL-TIME APPLICATION ACTIVITY
                         </span>
 
                         <h3 className="activity-title">

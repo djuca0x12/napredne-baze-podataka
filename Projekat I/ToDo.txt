@@ -4,9 +4,3 @@
 
 15. Proveriti invalidaciju kesa za redis (RedisCacheService). 
     -similarities
-
-26. Simulacija promene vrednosti za asteroide iz leaderboard-a
-
-27. Views/Searches brojač prepraviti
-
-28. readme: user manual + features

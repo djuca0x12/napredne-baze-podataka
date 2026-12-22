@@ -188,11 +188,7 @@ export default function AsteroidSearch() {
                         ⌕
                     </span>
 
-                    <span>NEOWS DATABASE</span>
-
-                    <span className="search-demo-tag">
-                        LIVE DATABASE
-                    </span>
+                    <span>DATABASE SEARCH</span>
                 </div>
 
                 <h2
@@ -225,7 +221,7 @@ export default function AsteroidSearch() {
                         type="search"
                         value={query}
                         onChange={(event) => setQuery(event.target.value)}
-                        placeholder="e.g. Apophis, 2024-AB1, 99942..."
+                        placeholder="e.g. Apophis, AF2, 2020..."
                         className="search-input"
                         autoComplete="off"
                     />
@@ -258,10 +254,6 @@ export default function AsteroidSearch() {
                     ) : 'Search catalog'}
                 </button>
             </form>
-
-            <p className="search-hint">
-                TIP: Press Enter to search
-            </p>
 
             <div
                 className="search-feedback"
