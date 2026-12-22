@@ -12,6 +12,5 @@ public class LeaderboardAsteroidModel
     public double AbsoluteMagnitude { get; set; }
     public bool Hazardous { get; set; }
 
-    // nemamo OrbitClass, zameniti ga sa datumom prilaska (ApproachDate)
-    public string OrbitClass { get; set; } = "Unknown";
+    public DateTime? ApproachDate { get; set; }
 }

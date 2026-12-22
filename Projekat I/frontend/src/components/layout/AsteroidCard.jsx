@@ -110,7 +110,12 @@ export default function AsteroidCard({ asteroid, onClose }) {
                     </span>
 
                     <span>
-                        ORBIT CLASS <strong>{asteroid.orbitClass}</strong>
+                        APPROACH DATE
+                        <strong>
+                            {asteroid.approachDate
+                                ? new Date(asteroid.approachDate).toLocaleDateString('en-GB')
+                                : 'N/A'}
+                        </strong>
                     </span>
                 </div>
 

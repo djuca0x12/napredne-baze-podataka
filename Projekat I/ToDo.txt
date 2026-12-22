@@ -5,15 +5,11 @@
 15. Proveriti invalidaciju kesa za redis (RedisCacheService). 
     -similarities
 
-21. Da li treba i .NET i React da pokrećemo preko Docker-a?
-
-24. Ispisati smisleniji tekst za celu aplikaciju
-
 26. Simulacija promene vrednosti za asteroide iz leaderboard-a
+
+27. Views/Searches brojač prepraviti
 
 28. readme: user manual + features
 
 29. Front: 
-- datum prilaska
-- hazard slicnost? 
 - 7-day hazardous objects prebrojiti lepo

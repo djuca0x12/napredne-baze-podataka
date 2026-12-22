@@ -115,6 +115,19 @@ public class LeaderboardController : ControllerBase
 
             var approaches = asteroid.Approaches ?? new List<ApproachModel>();
 
+            // datum prilaska ne mora biti samo jedan, uzimamo najbliži za prikaz
+            var nextApproach = approaches
+                .Select(a => new
+                {
+                    Approach = a,
+                    // parsiranje datuma (string -> datetime)
+                    ParsedDate = DateTime.TryParse(a.Date, out var date) ? date : (DateTime?)null
+                })
+                .Where(x => x.ParsedDate.HasValue &&
+                            x.ParsedDate.Value.Date >= DateTime.UtcNow.Date)
+                .OrderBy(x => x.ParsedDate)
+                .FirstOrDefault();
+
             var fastest = approaches
                 .Where(a => double.IsFinite(a.RelativeVelocityKps))
                 .MaxBy(a => a.RelativeVelocityKps);
@@ -156,9 +169,7 @@ public class LeaderboardController : ControllerBase
                 MissDistanceKm = distance,
                 AbsoluteMagnitude = magnitude,
                 Hazardous = asteroid.IsHazardous,
-
-                // OrbitClass trenutno nemamo, izbrisati ga i zameniti sa datumom prilaska
-                OrbitClass = "Unknown"
+                ApproachDate = nextApproach?.ParsedDate
             });
         }
 

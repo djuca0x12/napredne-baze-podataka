@@ -71,7 +71,10 @@ export default function App() {
 
                         hazardous: asteroid.isHazardous,
 
-                        orbitClass: 'Unknown'
+                        approachDate: approaches
+                            .map(a => a.date)
+                            .filter(date => date && new Date(date) >= new Date())
+                            .sort((a, b) => new Date(a) - new Date(b))[0] ?? null
                     };
                 });
 
@@ -160,7 +163,7 @@ export default function App() {
 
                     <p className="app-description">
                         A focused overview of near-Earth objects,
-                        orbital measurements, and catalog activity.
+                        orbital measurements, and catalog activity. Powered by NASA Asteroids NeoWs API.
                     </p>
                 </header>
 

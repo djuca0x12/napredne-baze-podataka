@@ -387,7 +387,7 @@ export default function AsteroidLeaderboard() {
                             <thead>
                                 <tr>
                                     <th scope="col">Rank &amp; object</th>
-                                    <th scope="col">Orbit class</th>
+                                    <th scope="col">Approach date</th>
                                     <th scope="col">Velocity</th>
                                     <th scope="col">Diameter</th>
                                     <th scope="col">Miss distance</th>
@@ -450,11 +450,13 @@ export default function AsteroidLeaderboard() {
                                                 </td>
 
                                                 <td>
-                                                    <span className="orbit-label">
-                                                        {asteroid.orbitClass}
+                                                    <span className="approach-date">
+                                                        {asteroid.approachDate
+                                                            ? new Date(asteroid.approachDate).toLocaleDateString()
+                                                            : 'N/A'}
                                                     </span>
                                                 </td>
-
+                                                
                                                 <td className={`font-mono ${activeTab === 'speed' ? 'highlight-metric' : ''
                                                     }`}>
                                                     {asteroid.speedKmS.toFixed(1)}

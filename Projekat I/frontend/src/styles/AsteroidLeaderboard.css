@@ -232,9 +232,11 @@
     letter-spacing: 0.025em;
 }
 
-.orbit-label {
+.approach-date {
     color: var(--space-text-secondary);
-    font: 0.76rem "DM Mono", monospace;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    white-space: nowrap;
 }
 
 .font-mono {

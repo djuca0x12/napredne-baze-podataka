@@ -16,6 +16,22 @@ function normalizeAsteroid(asteroid) {
         .map(a => Number(a.missDistance))
         .filter(Number.isFinite);
 
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const nextApproach = approaches
+        .map(a => ({
+            ...a,
+            parsedDate: new Date(a.date)
+        }))
+        .filter(a =>
+            !Number.isNaN(a.parsedDate.getTime()) &&
+            a.parsedDate >= today
+        )
+        .sort((a, b) => a.parsedDate - b.parsedDate)[0];
+
+
     return {
         ...asteroid,
 
@@ -30,7 +46,9 @@ function normalizeAsteroid(asteroid) {
             : 0,
 
         hazardous: asteroid.isHazardous ?? false,
-        orbitClass: asteroid.orbitClass ?? 'Unknown'
+        approachDate: nextApproach
+            ? nextApproach.parsedDate.toISOString()
+            : null
     };
 }
 
@@ -185,8 +203,7 @@ export default function AsteroidSearch() {
                 </h2>
 
                 <p className="search-description">
-                    Search the asteroid database by name or official
-                    designation. All matching objects will be displayed.
+                    Search the asteroid database by name. All matching objects will be displayed.
                 </p>
             </div>
 
@@ -201,7 +218,7 @@ export default function AsteroidSearch() {
                     </span>
 
                     <span className="sr-only">
-                        Asteroid name or ID
+                        Asteroid name
                     </span>
 
                     <input
@@ -243,7 +260,7 @@ export default function AsteroidSearch() {
             </form>
 
             <p className="search-hint">
-                TIP: Press Enter to search · Names and object IDs are supported
+                TIP: Press Enter to search
             </p>
 
             <div
@@ -290,8 +307,8 @@ export default function AsteroidSearch() {
                                 type="button"
                                 key={asteroid.id}
                                 className={`search-result-item ${selectedAsteroid?.id === asteroid.id
-                                        ? 'search-result-item--active'
-                                        : ''
+                                    ? 'search-result-item--active'
+                                    : ''
                                     }`}
                                 onClick={() => handleSelectAsteroid(asteroid.id)}
                                 disabled={detailsLoading}
