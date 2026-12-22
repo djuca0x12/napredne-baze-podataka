@@ -45,6 +45,37 @@ public class LeaderboardController : ControllerBase
         return Ok(await MapEntriesAsync(entries, "speed"));
     }
 
+    [HttpPost("TestMethod")]
+    public async Task<ActionResult> TestMethod()
+    {
+        const double boostedSpeed = 999;
+
+        var entries = await _leaderboards.GetFastestLeaderboardAsync(10);
+        if (entries.Length < 2)
+            return BadRequest("There must be at least 2 asteroids in this leaderboard category!");
+
+        int middleIndex = entries.Length / 2;
+        string targetId = entries[middleIndex].Element.ToString();
+
+        var allAsteroids = await _repository.GetAllAsteroidsAsync();
+        var asteroid = allAsteroids.FirstOrDefault(a => a.Id == targetId);
+
+        if (asteroid == null)
+            return BadRequest($"Asteroid with id {targetId} not found");
+
+        var fastestApproach = asteroid.Approaches            
+            .MaxBy(a => a.RelativeVelocityKps);
+
+        if (fastestApproach == null)
+            return BadRequest($"Fastest approach for asteroid with id {targetId} not found");
+
+        fastestApproach.RelativeVelocityKps = boostedSpeed;
+
+        await _leaderboards.RebuildLeaderboardsAsync(allAsteroids);
+
+        return Ok($"Leaderboard updated. Asteroid {targetId} boosted to {boostedSpeed}.");
+    }
+
     [HttpGet("closest")]
     public async Task<ActionResult<List<LeaderboardAsteroidModel>>> GetClosest(int count = 10)
     {
