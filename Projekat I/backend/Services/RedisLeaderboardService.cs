@@ -40,12 +40,25 @@ public class RedisLeaderboardService
         );
     }
 
+    public async Task AddToMagnitudeLeaderboardAsync(string asteroidId, double magnitude)
+    {
+        if (!double.IsFinite(magnitude))
+            return;
+
+        await _database.SortedSetAddAsync(
+            "leaderboard:magnitude",
+            asteroidId,
+            magnitude
+        );
+    }
+
     // poziva se iz AsteroidBackgroundService, da ažurira svaki leaderboard
     public async Task RebuildLeaderboardsAsync(List<AsteroidModel> asteroids)
     {
         await _database.KeyDeleteAsync("leaderboard:largest");
         await _database.KeyDeleteAsync("leaderboard:fastest");
         await _database.KeyDeleteAsync("leaderboard:closest");
+        await _database.KeyDeleteAsync("leaderboard:magnitude");
 
         // prolazak kroz sve asteroide u listi i dodavanje u odgovarajući leaderboard
         foreach (var asteroid in asteroids)
@@ -59,6 +72,17 @@ public class RedisLeaderboardService
                     asteroid.DiameterMaxKm
                 );
             }
+
+            // asteroidi najmanje apsolutne magnitude (najsjajniji)
+            if (double.IsFinite(asteroid.AbsoluteMagnitude))
+            {
+                await AddToMagnitudeLeaderboardAsync(
+                    asteroid.Id,
+                    asteroid.AbsoluteMagnitude
+                );
+            }
+
+            // provera prilazaka
             if (asteroid.Approaches == null ||
                 asteroid.Approaches.Count == 0)
             {
@@ -90,6 +114,7 @@ public class RedisLeaderboardService
                     closest.MissDistance
                 );
             }
+
         }
     }
 
@@ -124,5 +149,16 @@ public class RedisLeaderboardService
             count > 0 ? count - 1 : 9,
             Order.Ascending
         );
+    }
+
+    public async Task<SortedSetEntry[]> GetMagnitudeLeaderboardAsync(int count = 10)
+    {
+        return await _database.SortedSetRangeByRankWithScoresAsync(
+           "leaderboard:magnitude",
+           0,
+           count > 0 ? count - 1 : 9,
+           Order.Ascending
+        // niža vrednost magnitude znači da je asteroid sjajniji
+       );
     }
 }

@@ -9,26 +9,30 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 const ENDPOINTS = {
     speed: 'fastest',
     diameter: 'largest',
-    distance: 'closest'
+    distance: 'closest',
+    magnitude: 'magnitude'
 };
 
 const TABS = [
     { id: 'speed', label: 'Top speed', icon: '↗' },
     { id: 'diameter', label: 'Largest diameter', icon: '◉' },
-    { id: 'distance', label: 'Closest approach', icon: '◎' }
+    { id: 'distance', label: 'Closest approach', icon: '◎' },
+    { id: 'magnitude', label: 'Absolute magnitude', icon: '✦' }
 ];
 
 const CRITERIA = [
     { id: 'speed', label: 'By speed' },
     { id: 'diameter', label: 'By diameter' },
-    { id: 'distance', label: 'By distance' }
+    { id: 'distance', label: 'By distance' },
+    { id: 'magnitude', label: 'By magnitude' }
 ];
 
 // za kriterijum sličnosti koji se šalje na back za pretragu
 const SIMILARITY_CRITERIA = {
     speed: 'velocity',
     diameter: 'diameter',
-    distance: 'missdistance'
+    distance: 'missdistance',
+    magnitude: 'magnitude'
 };
 
 const formatDistance = (km) => (km / 1000000).toFixed(2);
@@ -126,7 +130,8 @@ export default function AsteroidLeaderboard() {
         const labels = {
             speed: 'Speed similarity',
             diameter: 'Diameter similarity',
-            distance: 'Miss-distance similarity'
+            distance: 'Miss-distance similarity',
+            magnitude: 'Absolute-magnitude similarity'
         };
 
         setSimilarTitle(
@@ -212,6 +217,8 @@ export default function AsteroidLeaderboard() {
             .map(a => Number(a.missDistance))
             .filter(Number.isFinite);
 
+        const magnitude = Number(asteroid.absoluteMagnitude);
+
         return {
             velocity: velocities.length
                 ? Math.max(...velocities)
@@ -221,6 +228,10 @@ export default function AsteroidLeaderboard() {
 
             missDistance: distances.length
                 ? Math.min(...distances)
+                : null,
+
+            magnitude: Number.isFinite(magnitude)
+                ? magnitude
                 : null
         };
     };
@@ -315,6 +326,16 @@ export default function AsteroidLeaderboard() {
                                 : 'N/A'}
                         </strong>
                     </div>
+
+                    <div className="similar-metric">
+                        <span>ABSOLUTE MAGNITUDE</span>
+                        <strong>
+                            {metrics.magnitude != null
+                                ? metrics.magnitude.toFixed(2)
+                                : 'N/A'}
+                        </strong>
+                    </div>
+
                 </div>
             </article>
         );
@@ -370,6 +391,7 @@ export default function AsteroidLeaderboard() {
                                     <th scope="col">Velocity</th>
                                     <th scope="col">Diameter</th>
                                     <th scope="col">Miss distance</th>
+                                    <th scope="col">Absolute magnitude</th>
                                     <th scope="col" className="text-right">Action</th>
                                 </tr>
                             </thead>
@@ -377,19 +399,19 @@ export default function AsteroidLeaderboard() {
                             <tbody>
                                 {loading ? (
                                     <tr>
-                                        <td colSpan="6" className="table-message">
+                                        <td colSpan="7" className="table-message">
                                             Loading asteroid data...
                                         </td>
                                     </tr>
                                 ) : error ? (
                                     <tr>
-                                        <td colSpan="6" className="table-message error">
+                                        <td colSpan="7" className="table-message error">
                                             {error}
                                         </td>
                                     </tr>
                                 ) : sortedAsteroids.length === 0 ? (
                                     <tr>
-                                        <td colSpan="6" className="table-message">
+                                        <td colSpan="7" className="table-message">
                                             No asteroids found.
                                         </td>
                                     </tr>
@@ -449,6 +471,13 @@ export default function AsteroidLeaderboard() {
                                                     }`}>
                                                     {formatDistance(asteroid.missDistanceKm)}
                                                     <span className="unit"> M km</span>
+                                                </td>
+
+                                                <td className={`font-mono ${activeTab === 'magnitude' ? 'highlight-metric' : ''
+                                                    }`}>
+                                                    {Number.isFinite(Number(asteroid.absoluteMagnitude))
+                                                        ? Number(asteroid.absoluteMagnitude).toFixed(2)
+                                                        : 'N/A'}
                                                 </td>
 
                                                 <td className="text-right">

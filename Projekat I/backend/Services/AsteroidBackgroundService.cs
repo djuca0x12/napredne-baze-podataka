@@ -63,8 +63,7 @@ public class AsteroidBackgroundService : BackgroundService
                 // Brisanje zasterelih podataka iz Neo4J-a.
                 var cleanup = await _repository.DeleteExpiredAsteroidsAsync();
 
-                // Cuva nma informacije o tome za koje asteroide
-                // trebamo da racunamo slicnosti.
+                // čuva informacije o asteroidima za koje treba da računamo sličnosti
                 var affectedIds = newIds // Dodajemo nove astroide
                     .Concat(updatedIds) // Dodajemo azurirane asteroide
                     .Concat(cleanup.DeletedAsteroidIds) // Dodajemo obrisane asteroide
@@ -72,14 +71,17 @@ public class AsteroidBackgroundService : BackgroundService
                     .ToList();
 
                 var similarityCount = 0;
+                // učitavamo sve asteroide iz Neo4J baze, jer u svakom slučaju moramo da izvršimo i update leaderboard-a
+                var allAsteroids = await _repository.GetAllAsteroidsAsync();
 
-                if(affectedIds.Count > 0)
+                // promene pri ažuriranju
+                if (affectedIds.Count > 0)
                 {
                     // Brisemo slicnosti azuriranih asteroida.
                     await _repository.DeleteSimilaritiesForAsteroidsAsync(affectedIds);
 
                     // Asteroidi sa kojima cemo porediti dobijenu grupicu asteroida
-                    var allAsteroids = await _repository.GetAllAsteroidsAsync();
+                    //var allAsteroids = await _repository.GetAllAsteroidsAsync();
                     // Pravimo jedan HashSet da bi smo imali brzo izvrsavanje Contains-a.
                     var affectedSet = affectedIds.ToHashSet(StringComparer.Ordinal);
 
@@ -94,8 +96,8 @@ public class AsteroidBackgroundService : BackgroundService
                     // Invalidacija kesa.
                     await _cache.InvalidateAsteroidCacheAsync(affectedIds);
 
-                    // Update LeaderBoard-a.
-                    await _leaderboards.RebuildLeaderboardsAsync(allAsteroids);
+                    // Update LeaderBoard-a mora da se desi u svakom slučaju, izbačen ispod
+                    // await _leaderboards.RebuildLeaderboardsAsync(allAsteroids);
 
                     _logger.LogInformation(
                     "Uspesno obradjeno {NewCount} novih/azuriranih asteroida. " +
@@ -105,6 +107,8 @@ public class AsteroidBackgroundService : BackgroundService
                     allAsteroids.Count,
                     similarities.Count);
                 }
+
+                await _leaderboards.RebuildLeaderboardsAsync(allAsteroids);
 
                 _logger.LogInformation(
                     "Ciscenje baze zavrseno. " +

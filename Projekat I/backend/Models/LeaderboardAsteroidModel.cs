@@ -9,8 +9,9 @@ public class LeaderboardAsteroidModel
     public double SpeedKmS { get; set; }
     public double DiameterKm { get; set; }
     public double MissDistanceKm { get; set; }
-
+    public double AbsoluteMagnitude { get; set; }
     public bool Hazardous { get; set; }
 
+    // nemamo OrbitClass, zameniti ga sa datumom prilaska (ApproachDate)
     public string OrbitClass { get; set; } = "Unknown";
 }

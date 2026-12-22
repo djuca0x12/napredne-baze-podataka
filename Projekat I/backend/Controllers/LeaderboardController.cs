@@ -56,6 +56,19 @@ public class LeaderboardController : ControllerBase
         return Ok(await MapEntriesAsync(entries, "distance"));
     }
 
+
+    [HttpGet("magnitude")]
+    public async Task<ActionResult<List<LeaderboardAsteroidModel>>> GetMagnitude(int count = 10)
+    {
+        if (count < 1 || count > 100)
+            return BadRequest("Count must be between 1 and 100.");
+
+        var entries = await _leaderboards.GetMagnitudeLeaderboardAsync(count);
+
+        return Ok(await MapEntriesAsync(entries, "magnitude"));
+    }
+
+
     private async Task<List<LeaderboardAsteroidModel>> MapEntriesAsync(StackExchange.Redis.SortedSetEntry[] entries, string rankingType)
     {
         var result = new List<LeaderboardAsteroidModel>();
@@ -113,6 +126,7 @@ public class LeaderboardController : ControllerBase
             double diameter = asteroid.DiameterMaxKm;
             double speed = fastest?.RelativeVelocityKps ?? 0;
             double distance = closest?.MissDistance ?? 0;
+            double magnitude = asteroid.AbsoluteMagnitude;
 
             switch (rankingType)
             {
@@ -127,6 +141,10 @@ public class LeaderboardController : ControllerBase
                 case "distance":
                     distance = entry.Score;
                     break;
+
+                case "magnitude":
+                    magnitude = entry.Score;
+                    break;
             }
 
             result.Add(new LeaderboardAsteroidModel
@@ -136,9 +154,10 @@ public class LeaderboardController : ControllerBase
                 SpeedKmS = speed,
                 DiameterKm = diameter,
                 MissDistanceKm = distance,
+                AbsoluteMagnitude = magnitude,
                 Hazardous = asteroid.IsHazardous,
 
-                // OrbitClass trenutno nemamo, izbrisati ili zameniti?
+                // OrbitClass trenutno nemamo, izbrisati ga i zameniti sa datumom prilaska
                 OrbitClass = "Unknown"
             });
         }

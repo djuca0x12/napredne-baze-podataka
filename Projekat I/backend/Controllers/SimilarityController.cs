@@ -81,6 +81,7 @@ public class SimilarityController : ControllerBase
                 "velocity" => similarity.VelocitySimilarity,
                 "diameter" => similarity.DiameterSimilarity,
                 "missdistance" => similarity.MissDistanceSimilarity,
+                "magnitude" => similarity.AbsoluteMagnitudeSimilarity,
                 _ => null
             };
 

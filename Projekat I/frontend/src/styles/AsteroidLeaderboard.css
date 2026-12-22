@@ -350,7 +350,7 @@
     .tab-group {
         width: 100%;
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .tab-btn {
@@ -363,7 +363,7 @@
     }
 
     .asteroid-table {
-        min-width: 760px;
+        min-width: 900px;
     }
 }
 
@@ -557,7 +557,7 @@
 
 .similar-result-metrics {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.5rem;
     margin-top: 0.85rem;
 }

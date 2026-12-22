@@ -1,6 +1,6 @@
 namespace AsteroidTracker.Models;
 
-// zgodno za slanje podataka na front
+// zgodno za slanje podataka na front: da li se bilo gde koristi? todo: proveriti
 public class SimilarAsteroidResultModel
 {
     public AsteroidModel Asteroid { get; set; } = new();

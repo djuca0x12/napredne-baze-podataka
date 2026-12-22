@@ -24,7 +24,7 @@ docker compose up -d
 npm install react-router-dom lucide-react
 
 // redis-cli
-docker exec -it redis-cache redis-cli
+docker exec -it redis_cache redis-cli
 
 // provera redis leaderboard podataka:
 // prikazaće sve ključeve, scan bolje nego get

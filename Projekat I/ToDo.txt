@@ -11,6 +11,9 @@
 
 26. Simulacija promene vrednosti za asteroide iz leaderboard-a
 
-28. deployment?
+28. readme: user manual + features
 
-29. Front: Datum prilaska, hazard, hazard slicnost, magnituda slicnost
+29. Front: 
+- datum prilaska
+- hazard slicnost? 
+- 7-day hazardous objects prebrojiti lepo
