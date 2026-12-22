@@ -80,9 +80,6 @@ public class AsteroidSimilarityService
             AbsoluteMagnitudeSimilarity =
                 RoundScore(magnitudeSimilarity),
 
-            HazardStatusSimilarity =
-                RoundScore(hazardSimilarity),
-
             VelocitySimilarity = RoundScore(velocitySimilarity),
 
             MissDistanceSimilarity =
@@ -164,6 +161,7 @@ public class AsteroidSimilarityService
 
         // affectedIds su u obliku string
         // tako da njihov ID izvlacimo iz allAsteroids!
+        // Uklanja ID obrisanih asteroida (koje smo dodali u affectedIds)
         var affectedAsteroids = allAsteroids
             .Where(a => affectedIds.Contains(a.Id))
             .ToList();

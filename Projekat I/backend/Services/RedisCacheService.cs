@@ -70,7 +70,6 @@ public class RedisCacheService
 
         string[] SimilarityCriteria = ["diameter",
                                         "magnitude",
-                                        "hazard",
                                         "velocity",
                                         "missdistance"];
 

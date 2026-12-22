@@ -92,8 +92,7 @@ public class Neo4jAsteroidRepository
         var filteredSimilarities = similarities
             .Where(s => 
                 (s.DiameterSimilarity.HasValue && s.DiameterSimilarity.Value >= 0.85) ||
-                (s.AbsoluteMagnitudeSimilarity.HasValue && s.AbsoluteMagnitudeSimilarity.Value >= 0.85) ||
-                (s.HazardStatusSimilarity.HasValue && s.HazardStatusSimilarity.Value >= 0.85) ||
+                (s.AbsoluteMagnitudeSimilarity.HasValue && s.AbsoluteMagnitudeSimilarity.Value >= 0.85) ||        
                 (s.VelocitySimilarity.HasValue && s.VelocitySimilarity.Value >= 0.85) ||
                 (s.MissDistanceSimilarity.HasValue && s.MissDistanceSimilarity.Value >= 0.85))
             .Select(s =>
@@ -116,8 +115,7 @@ public class Neo4jAsteroidRepository
 
                     overallSimilarity = s.OverallSimilarity,
                     diameterSimilarity = s.DiameterSimilarity,
-                    absoluteMagnitudeSimilarity = s.AbsoluteMagnitudeSimilarity,
-                    hazardStatusSimilarity = s.HazardStatusSimilarity,
+                    absoluteMagnitudeSimilarity = s.AbsoluteMagnitudeSimilarity,                    
                     velocitySimilarity = s.VelocitySimilarity,
                     missDistanceSimilarity = s.MissDistanceSimilarity
                 };
@@ -145,7 +143,6 @@ public class Neo4jAsteroidRepository
                 SET r.overallSimilarity = s.overallSimilarity,
                     r.diameterSimilarity = s.diameterSimilarity,
                     r.absoluteMagnitudeSimilarity = s.absoluteMagnitudeSimilarity,
-                    r.hazardStatusSimilarity = s.hazardStatusSimilarity,
                     r.velocitySimilarity = s.velocitySimilarity,
                     r.missDistanceSimilarity = s.missDistanceSimilarity,
                     r.updatedAt = datetime()
@@ -373,9 +370,6 @@ public class Neo4jAsteroidRepository
                     AbsoluteMagnitudeSimilarity = GetNullableDouble(
                         similarity.Properties, "absoluteMagnitudeSimilarity"),
 
-                    HazardStatusSimilarity = GetNullableDouble(
-                        similarity.Properties, "hazardStatusSimilarity"),
-
                     VelocitySimilarity = GetNullableDouble(
                         similarity.Properties, "velocitySimilarity"),
 
@@ -431,9 +425,6 @@ public class Neo4jAsteroidRepository
 
                     AbsoluteMagnitudeSimilarity = GetNullableDouble(
                         similarity.Properties, "absoluteMagnitudeSimilarity"),
-
-                    HazardStatusSimilarity = GetNullableDouble(
-                        similarity.Properties, "hazardStatusSimilarity"),
 
                     VelocitySimilarity = GetNullableDouble(
                         similarity.Properties, "velocitySimilarity"),
@@ -539,7 +530,6 @@ public class Neo4jAsteroidRepository
         {
             "diameter" => "diameterSimilarity",
             "magnitude" => "absoluteMagnitudeSimilarity",
-            "hazard" => "hazardStatusSimilarity",
             "velocity" => "velocitySimilarity",
             "missdistance" => "missDistanceSimilarity",
             _ => throw new ArgumentException("Nepoznat kriterijum slicnosti")
@@ -576,8 +566,6 @@ public class Neo4jAsteroidRepository
                         ? Convert.ToDouble(relationship.Properties["diameterSimilarity"]) : null,
                     AbsoluteMagnitudeSimilarity = relationship.Properties.ContainsKey("absoluteMagnitudeSimilarity")
                         ? Convert.ToDouble(relationship.Properties["absoluteMagnitudeSimilarity"]) : null,
-                    HazardStatusSimilarity = relationship.Properties.ContainsKey("hazardStatusSimilarity")
-                        ? Convert.ToDouble(relationship.Properties["hazardStatusSimilarity"]) : null,
                     VelocitySimilarity = relationship.Properties.ContainsKey("velocitySimilarity")
                         ? Convert.ToDouble(relationship.Properties["velocitySimilarity"]) : null,
                     MissDistanceSimilarity = relationship.Properties.ContainsKey("missDistanceSimilarity")

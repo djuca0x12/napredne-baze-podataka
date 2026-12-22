@@ -7,7 +7,6 @@ namespace AsteroidTracker.Services;
 
 // Preuzmemo asteroide sa NASA API-ja.
 // Sacuvamo ih u Neo4j.
-// Iz Neo4j baze preuzmemo sve asteroide i njihove prilaske.
 // Izracunamo slicnosti između svih parova.
 // Sacuvamo ili azuriramo SIMILAR_TO relacije.
 // Nakon poziva API-ja, baza se čisti od zastarelih unosa

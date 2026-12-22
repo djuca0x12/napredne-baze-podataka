@@ -10,7 +10,6 @@ public class AsteroidSimilarityModel
     // Pojedinacne slicnosti razlicitih parametara
     public double? DiameterSimilarity { get; set; }
     public double? AbsoluteMagnitudeSimilarity { get; set; }
-    public double? HazardStatusSimilarity { get; set; }
     public double? VelocitySimilarity { get; set; }
     public double? MissDistanceSimilarity { get; set; }
 }
