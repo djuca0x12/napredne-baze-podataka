@@ -84,6 +84,7 @@ public class RedisCacheService
             }
 
             await _database.KeyDeleteAsync($"asteroid:{id}:views");
+            await _database.KeyDeleteAsync($"asteroid:{id}:searches");
         }
 
         // brisanje keša leaderboard-a: prebačeno u metodu koja osvežava leaderboard!

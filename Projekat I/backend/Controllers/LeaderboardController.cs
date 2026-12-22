@@ -56,8 +56,18 @@ public class LeaderboardController : ControllerBase
 
         int middleIndex = entries.Length / 2;
         string targetId = entries[middleIndex].Element.ToString();
+        
+        var allAsteroids = await _cache.GetAsync<List<AsteroidModel>>("asteroids:all");
 
-        var allAsteroids = await _repository.GetAllAsteroidsAsync();
+        if(allAsteroids == null)
+        {
+            allAsteroids = await _repository.GetAllAsteroidsAsync();
+            await _cache.SetAsync("asteroids:all", allAsteroids, TimeSpan.FromMinutes(30));
+            _logger.LogInformation("Podaci procitani iz baze i upisani u kes");
+        }
+
+        _logger.LogInformation("Podaci procitani iz kesa.");
+
         var asteroid = allAsteroids.FirstOrDefault(a => a.Id == targetId);
 
         if (asteroid == null)
