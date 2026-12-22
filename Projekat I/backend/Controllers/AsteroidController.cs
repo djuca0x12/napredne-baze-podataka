@@ -139,4 +139,13 @@ public class AsteroidController : ControllerBase
 
         return Ok(result);
     }
+
+    // pročitamo broj potencijalno opasnih asteroida (PHA) za prikaz na frontu
+    [HttpGet("hazardous/count")]
+    public async Task<ActionResult<int>> GetHazardousAsteroidCount()
+    {
+        // direktno iz Redisa
+        var count = await _statistics.GetHazardousAsteroidCountAsync();
+        return Ok(count);
+    }
 }

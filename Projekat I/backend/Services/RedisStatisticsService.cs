@@ -113,4 +113,24 @@ public class RedisStatisticsService
             TotalSearches = await searchesTask
         };
     }
+
+    // Redis se koristi i kao brojač za potencijalno opasne asteroide
+    public async Task SetHazardousAsteroidCountAsync(int count)
+    {
+        await _database.StringSetAsync(
+           "stats:hazardousAsteroids",
+            count
+        );
+    }
+
+    public async Task<int> GetHazardousAsteroidCountAsync()
+    {
+        var value = await _database.StringGetAsync(
+            "stats:hazardousAsteroids"
+        );
+
+        return value.IsNullOrEmpty
+            ? 0
+            : (int)value;
+    }
 }

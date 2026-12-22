@@ -18,6 +18,7 @@ public class AsteroidBackgroundService : BackgroundService
     private readonly AsteroidSimilarityService _similarityService;
     private readonly RedisCacheService _cache;
     private readonly RedisLeaderboardService _leaderboards;
+    private readonly RedisStatisticsService _statistics;
 
     public AsteroidBackgroundService(
         SimpleNasaService nasaService,
@@ -25,6 +26,7 @@ public class AsteroidBackgroundService : BackgroundService
         AsteroidSimilarityService similarityService,
         RedisCacheService cache,
         RedisLeaderboardService leaderboards,
+        RedisStatisticsService statistics,
         ILogger<AsteroidBackgroundService> logger)
     {
         _nasaService = nasaService;
@@ -32,6 +34,7 @@ public class AsteroidBackgroundService : BackgroundService
         _logger = logger;
         _similarityService = similarityService;
         _cache = cache;
+        _statistics = statistics;
         _leaderboards = leaderboards;
     }
 
@@ -72,6 +75,11 @@ public class AsteroidBackgroundService : BackgroundService
                 var similarityCount = 0;
                 // učitavamo sve asteroide iz Neo4J baze, jer u svakom slučaju moramo da izvršimo i update leaderboard-a
                 var allAsteroids = await _repository.GetAllAsteroidsAsync();
+
+                // kad smo već povukli celu bazu, prebrojimo PHA...
+                var hazardousCount = allAsteroids.Count(a => a.IsHazardous);
+                // ...i sačuvamo vrednost u Redis, za brži pristup
+                await _statistics.SetHazardousAsteroidCountAsync(hazardousCount);
 
                 // promene pri ažuriranju
                 if (affectedIds.Count > 0)

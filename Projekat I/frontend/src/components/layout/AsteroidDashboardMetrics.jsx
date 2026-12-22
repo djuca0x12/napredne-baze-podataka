@@ -74,50 +74,6 @@ export default function AsteroidDashboardMetrics({
                     </p>
                 </article>
 
-                {/* NASA API usage */}
-                {/* <article className="metric-card">
-                    <div className="metric-header">
-                        <span className="metric-title">
-                            NASA NeoWS API usage
-                        </span>
-
-                        <span className="status-indicator">
-                            <span className="status-dot" />
-                            Operational
-                        </span>
-                    </div>
-
-                    <div className="metric-value-row">
-                        <span className="metric-number">
-                            {formatNumber(apiCalls)}
-                            <small className="metric-sub">
-                                {' '}/ {formatNumber(apiLimit)}
-                            </small>
-                        </span>
-
-                        <span className="metric-trend text-cyan">
-                            {usage.toFixed(0)}%
-                        </span>
-                    </div>
-
-                    <div
-                        className="metric-progress"
-                        role="progressbar"
-                        aria-label="API request usage"
-                        aria-valuemin="0"
-                        aria-valuemax={apiLimit}
-                        aria-valuenow={Math.min(
-                            Math.max(apiCalls, 0),
-                            apiLimit
-                        )}
-                    >
-                        <span style={{ width: `${usage}%` }} />
-                    </div>
-
-                    <p className="metric-description">
-                        Requests used in the current quota window
-                    </p>
-                </article> */}
 
                 {/* Tracked asteroids */}
                 <article className="metric-card">

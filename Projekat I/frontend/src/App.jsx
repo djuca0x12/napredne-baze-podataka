@@ -11,6 +11,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 
 export default function App() {
     const [asteroids, setAsteroids] = useState([]);
+    const [hazardousCount, setHazardousCount] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -97,6 +98,38 @@ export default function App() {
         return () => controller.abort();
     }, []);
 
+    // Number of PHA
+    useEffect(() => {
+        const controller = new AbortController();
+
+        const fetchHazardousCount = async () => {
+            try {
+                const response = await fetch(
+                    `${API_BASE_URL}/Asteroid/hazardous/count`,
+                    { signal: controller.signal }
+                );
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Hazardous count request failed: ${response.status}`
+                    );
+                }
+
+                const count = await response.json();
+
+                setHazardousCount(Number(count));
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.error('Hazardous asteroid count error:', err);
+                }
+            }
+        };
+
+        fetchHazardousCount();
+
+        return () => controller.abort();
+    }, []);
+
     // Redis global statistics
     useEffect(() => {
         const controller = new AbortController();
@@ -140,9 +173,9 @@ export default function App() {
         return () => controller.abort();
     }, []);
 
-    const hazardousCount = asteroids.filter(
-        asteroid => asteroid.hazardous
-    ).length;
+    // const hazardousCount = asteroids.filter(
+    //     asteroid => asteroid.hazardous
+    // ).length;
 
     return (
         <div className="app-layout">

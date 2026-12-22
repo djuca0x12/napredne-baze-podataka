@@ -10,6 +10,3 @@
 27. Views/Searches brojač prepraviti
 
 28. readme: user manual + features
-
-29. Front: 
-- 7-day hazardous objects prebrojiti lepo
