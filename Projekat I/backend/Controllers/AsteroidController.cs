@@ -99,7 +99,6 @@ public class AsteroidController : ControllerBase
         string normalizedName = name.Trim().ToLowerInvariant();
 
         // Redis kljuc: 
-        // todo: da li je validan format ključa za više potencijalnih rezultata? dodati hash/brojač/uuid?
         //string key = $"asteroid:search:{normalizedName}";
         string key = await _cache.GetSearchCacheKeyAsync(normalizedName);
 

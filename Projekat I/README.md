@@ -19,6 +19,7 @@ Web aplikacija za praćenje asteroida, koja koristi NASA NeoWs API za pribavljan
 **Pozadinska obrada** — Periodično sinhronizuje podatke o asteroidima, uklanja istekle zapise, ponovo izračunava veze sličnosti, invalidira zastarele keširane podatke i ažurira rang-liste.
 
 ## Arhitektura
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/djuca0x12/napredne-baze-podataka?utm_source=readme&utm_medium=badge)
 
 - ASP.NET Core backend preuzima podatke o asteroidima iz NASA API-ja i trajno čuva podatke o asteroidima, njihovim bliskim prolascima i izračunatim vezama sličnosti u Neo4j bazi podataka.
 

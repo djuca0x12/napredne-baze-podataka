@@ -70,7 +70,6 @@ public class SimilarityController : ControllerBase
         {
             // repository lookup, ne /Asteroid/id
             // /Asteroid/id endpoint inkrementira broj pregleda samo kad se pregleda asteroid nakon pretrage
-            // todo: da li da ostane tako?
             var asteroid = await _repository.GetAsteroidByIdAsync(similarity.SecondAsteroidId);
 
             if (asteroid == null)
