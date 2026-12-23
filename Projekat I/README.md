@@ -42,22 +42,33 @@ docker compose ps
 
 ### Konfiguracija backend-a
 
-U datoteci `appsettings.Development.json` podesiti NASA API ključ i parametre za povezivanje sa bazama podataka.
+U datoteci `appsettings.Development.json` podesiti parametre za povezivanje sa bazama podataka.
 
 Primer konfiguracije:
 
 ```json
 {
-  "NASA": {
-    "ApiKey": "YOUR_NASA_API_KEY"
+  "ConnectionStrings": {
+    "Neo4j": "bolt://localhost:7687"
   },
   "Neo4j": {
-    "Uri": "bolt://localhost:7687",
-    "User": "neo4j",
-    "Password": "your_secure_password"
+    "User": "neo4j"
   },
-  "Redis": "localhost:6379"
+  "NasaApi": {
+    "BaseUrl": "https://api.nasa.gov/neo/rest/v1/"
+  }
 }
+```
+
+Ostatak osetljivih informacija (api keys, lozinke i slično) pokriva .NET User Secrets, konfigurisan na sledeći način:
+
+```
+cd backend
+dotnet user-secrets init
+
+dotnet user-secrets set "Neo4j:Password" "password"
+dotnet user-secrets set "ConnectionStrings:Redis" "localhost:6379"
+dotnet user-secrets set "NASA:ApiKey" "DEMO_KEY"         
 ```
 
 Instalirati backend zavisnosti ukoliko već nisu instalirane:

@@ -39,3 +39,11 @@ _ReSharper*/
 *.backup
 *.mdf
 *.ldf
+
+# .NET User Secrets
+secrets.json
+
+# Environment files
+.env
+.env.*
+!.env.example

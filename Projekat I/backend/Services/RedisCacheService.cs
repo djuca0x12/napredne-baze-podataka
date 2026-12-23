@@ -93,7 +93,7 @@ public class RedisCacheService
         // await _database.KeyDeleteAsync("leaderboard:closest");
 
         // takođe, keširani rezultati pretrage su ovde invalidirani, odjednom svi!
-        // stari ključečvi postanu nevalidni logički promenom verzije, a onda i fizički istekom TTL-a
+        // stari ključevi postanu nevalidni logički promenom verzije, a onda i fizički istekom TTL-a
         /*
             pre sinhronizacije:
             asteroid:search:v0:2019

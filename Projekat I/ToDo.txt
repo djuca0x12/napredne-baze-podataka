@@ -1,6 +1,0 @@
-11. Da li cemo podatke za brojace i generalno kes da cuvamo u Neo4J?
-    -Trenutno ne, tako da su na primer brojaci (kao i sve ostalo) aktuelni dok  
-    aplikacija radi i TTL ne istekne.
-
-15. Proveriti invalidaciju kesa za redis (RedisCacheService). 
-    -similarities

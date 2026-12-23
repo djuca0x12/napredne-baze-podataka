@@ -6,27 +6,18 @@ namespace WebTemplate.Services;
 public class RedisStatisticsService
 {
     private readonly IDatabase _database;
-    // jedinstveni identifikator svake sesije
-    private readonly string _sessionId = Guid.NewGuid().ToString("N");
 
     public RedisStatisticsService(IConnectionMultiplexer redis)
     {
         _database = redis.GetDatabase();
     }
 
-    // za svako pokretanje aplikacije se generišu zasebni brojači pregleda/pretrage po asteroidima
-    // pozivamo ove metode svuda gde nam treba neki od tih Redis ključeva
-    private string GetSessionViewsKey(string id) =>
-    $"session:{_sessionId}:asteroid:{id}:views";
-    private string GetSessionSearchesKey(string id) =>
-        $"session:{_sessionId}:asteroid:{id}:searches";
-
     // Povecanje otvaranja detalja asteroida,
-    // Sto automatski treba da poveca i brojac za ukupno otvaranja detalja svih asteroida.
+    // automatski treba da poveca i brojac za ukupno otvaranje detalja svih asteroida.
     public async Task IncrementAsteroidViewsAsync(string id)
     {
         await _database.StringIncrementAsync(
-             GetSessionViewsKey(id)
+            $"asteroid:{id}:views"
          );
 
         await _database.StringIncrementAsync(
@@ -38,7 +29,7 @@ public class RedisStatisticsService
     public async Task IncrementAsteroidSearchesAsync(string id)
     {
         await _database.StringIncrementAsync(
-            GetSessionSearchesKey(id)
+            $"asteroid:{id}:searches"
         );
     }
 
@@ -54,7 +45,7 @@ public class RedisStatisticsService
     public async Task<long> GetAsteroidViewsAsync(string id)
     {
         var value = await _database.StringGetAsync(
-            GetSessionViewsKey(id)
+           $"asteroid:{id}:views"
         );
 
         return value.IsNullOrEmpty ? 0 : (long)value;
@@ -64,7 +55,7 @@ public class RedisStatisticsService
     public async Task<long> GetAsteroidSearchesAsync(string id)
     {
         var value = await _database.StringGetAsync(
-            GetSessionSearchesKey(id)
+            $"asteroid:{id}:searches"
         );
 
         return value.IsNullOrEmpty ? 0 : (long)value;
