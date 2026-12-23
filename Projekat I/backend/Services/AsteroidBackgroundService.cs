@@ -100,7 +100,7 @@ public class AsteroidBackgroundService : BackgroundService
                     await _repository.SaveSimilaritiesAsync(similarities);
                     similarityCount = similarities.Count;
 
-                    // Invalidacija kesa.
+                    // Invalidacija kesa:
                     await _cache.InvalidateAsteroidCacheAsync(affectedIds);
 
                     // Update LeaderBoard-a mora da se desi u svakom slučaju, izbačen ispod
