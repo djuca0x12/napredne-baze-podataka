@@ -23,6 +23,8 @@ builder.Services.AddSingleton(sp =>
     return client.GetDatabase(databaseName);
 });
 
+builder.Services.AddScoped<RoomService>();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("CORS", policy =>
