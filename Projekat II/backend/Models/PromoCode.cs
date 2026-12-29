@@ -21,11 +21,8 @@ public class PromoCode
     [BsonElement("validUntil")]
     public DateTime ValidUntil { get; set; }
 
-    [BsonElement("maxUsage")] // Da li cemo ograniciti korisnike?
-    public int MaxUsage { get; set; }
-
     [BsonElement("currentUsage")]
-    public int CurrentUsage { get; set; }
+    public int CurrentUsage { get; set; }   // čuva broj upotreba jednog promo-koda
 
     [BsonElement("isActive")]
     public bool IsActive { get; set; } = true;

@@ -33,8 +33,7 @@ public class Reservation
     public int NumberOfPeople { get; set; }
 
     [BsonElement("status")]
-    // Ako uspe kreiranje rezervacije onda je ona automatski
-    // potvrdjena, bez da admin mora da rucno prodje kroz sve i prihvati?
+    // automatski potvrdjena, bez da admin mora da rucno prodje kroz sve i prihvati
     public string Status { get; set; } = "confirmed"; 
 
     [BsonElement("createdAt")]
@@ -76,7 +75,7 @@ public class RoomSnapshot
     [BsonElement("category")]
     public string Category { get; set; } = string.Empty;
 
-    [BsonElement("pricePerDay")] // Imamo istu informaciju u Pricing-u
+    [BsonElement("pricePerDay")] // Imamo istu informaciju u Pricing-u, možda izbaciti odavde?
     public decimal PricePerDay { get; set; }
 }
 
@@ -115,6 +114,9 @@ public class ReservationPricing
     [BsonElement("mealTotal")]
     public decimal MealTotal { get; set; }
 
+    [BsonElement("serviceTotal")]
+    public decimal ServiceTotal { get; set; }
+
     [BsonElement("discount")]
     public decimal Discount { get; set; }
 
@@ -123,9 +125,6 @@ public class ReservationPricing
 
     [BsonElement("currency")]
     public string Currency { get; set; } = "RSD";
-
-    // Potencijalno ServiceTotal?
-    // Da bi se racun inkrementalno formirao
 }
 
 public class FoodOrderItem
@@ -159,10 +158,10 @@ public class ReservationServiceItem
     [BsonElement("name")]
     public string Name { get; set; } = string.Empty;
 
-    [BsonElement("quantity")] // 2 puta iskoriscen spa?
+    [BsonElement("quantity")] // npr. 2 puta iskoriscen spa
     public int Quantity { get; set; }
 
-    [BsonElement("unit")] 
+    [BsonElement("unit")]   // npr. usluga korišćena 5 sati
     public string Unit { get; set; } = "usage";
 
     [BsonElement("unitPrice")]

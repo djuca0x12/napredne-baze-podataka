@@ -23,7 +23,9 @@ builder.Services.AddSingleton(sp =>
     return client.GetDatabase(databaseName);
 });
 
+// registracija servisa
 builder.Services.AddScoped<RoomService>();
+builder.Services.AddScoped<ServicesService>();
 
 builder.Services.AddCors(options =>
 {

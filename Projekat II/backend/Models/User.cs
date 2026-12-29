@@ -39,9 +39,6 @@ public class User
     [BsonElement("contact")]
     public ContactInfo Contact { get; set; } = new();
 
-    // Da li je dovoljno da cuvamo nesto za ovo u rezervaciji?
-    //[BsonElement("paymentMethods")]
-    //public List<PaymentMethodInfo> PaymentMethods { get; set; } = new();
 }
 
 public class Address

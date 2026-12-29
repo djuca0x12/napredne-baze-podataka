@@ -52,22 +52,16 @@ public class FoodItem
     public DateTime ExpirationDate { get; set; }
 
     [BsonElement("stockStatus")]
-    [BsonRepresentation(BsonType.String)] // Indikator adminu da je potrebno da nesto naruci?
+    [BsonRepresentation(BsonType.String)] // Indikator adminu da je potrebno da nesto naruci
     public StockStatus StockStatus { get; set; }
-
-    [BsonElement("isAvailable")]  // Da li mozemo onda ovo da izbacimo?
-    public bool IsAvailable { get; set; }
 
     [BsonElement("mealTypes")]
     [BsonRepresentation(BsonType.String)]
     public List<MealType> MealTypes { get; set; } = new();
 
     [BsonElement("isActive")]
-    public bool IsActive { get; set; } = true;
+    public bool IsActive { get; set; } = true;  // određuje da li je jelo/piće trenutno u ponudi
 
     [BsonElement("createdAt")]
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
-    [BsonElement("updatedAt")]  // Da li nam je ovo potrebno?
-    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }

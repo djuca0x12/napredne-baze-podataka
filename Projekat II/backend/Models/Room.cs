@@ -11,7 +11,7 @@ public class Room
     // tako da u POST metodi ne prosledjujemo Id ili saljemo Id=null.
     public string? Id { get; set; } 
 
-    [BsonElement("roomNumber")] // Eksplicitno kaze kako ce property u dokumentu
+    [BsonElement("roomNumber")] // Eksplicitno kaze kako ce property u dokumentu da se zove
     public int RoomNumber { get; set; }
 
     [BsonElement("capacity")]

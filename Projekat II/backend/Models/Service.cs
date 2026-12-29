@@ -9,10 +9,7 @@ public class Service
     [BsonRepresentation(BsonType.ObjectId)]
     public string? Id { get; set; }
 
-    [BsonElement("name")]
-    public string Name { get; set; } = string.Empty;
-
-    [BsonElement("type")] // Da li nam je potrebno i ime i tip
+    [BsonElement("type")] // može da postane enumeracija: spa, fitness, kindergarten
     public string Type { get; set; } = string.Empty;
 
     [BsonElement("price")]
