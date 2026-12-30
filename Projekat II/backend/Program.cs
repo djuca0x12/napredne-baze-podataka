@@ -26,6 +26,8 @@ builder.Services.AddSingleton(sp =>
 // registracija servisa
 builder.Services.AddScoped<RoomService>();
 builder.Services.AddScoped<ServicesService>();
+builder.Services.AddScoped<PromoCodeService>();
+builder.Services.AddScoped<FoodItemService>();
 
 builder.Services.AddCors(options =>
 {
@@ -42,7 +44,13 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.Services.AddControllers();
+// Dodato da bi se enumeracije konvertovale u string.
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(
+            new System.Text.Json.Serialization.JsonStringEnumConverter());
+    });
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

@@ -18,13 +18,15 @@ public class Room
     public int Capacity { get; set; }
 
     [BsonElement("category")]
-    public string Category { get; set; } = string.Empty;
+    [BsonRepresentation(BsonType.String)]
+    public RoomCategory Category { get; set; } = RoomCategory.Standard;
 
     [BsonElement("pricePerDay")]
     public decimal PricePerDay { get; set; }
 
     [BsonElement("status")]
-    public string Status { get; set; } = "available";
+    [BsonRepresentation(BsonType.String)]
+    public RoomStatus Status { get; set; } = RoomStatus.Available;
 
     [BsonElement("floor")]
     public int Floor { get; set; }
@@ -40,4 +42,18 @@ public class Room
 
     [BsonElement("hasTerrace")]
     public bool HasTerrace { get; set; }
+}
+
+public enum RoomCategory
+{
+    Standard = 0,
+    Deluks = 1,
+    Apartman = 2
+}
+
+public enum RoomStatus
+{
+    Available = 0,
+    Reserved = 1,
+    Occupied = 2,
 }

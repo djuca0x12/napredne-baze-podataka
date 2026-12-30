@@ -62,6 +62,6 @@ public class FoodItem
     [BsonElement("isActive")]
     public bool IsActive { get; set; } = true;  // određuje da li je jelo/piće trenutno u ponudi
 
-    [BsonElement("createdAt")]
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    //[BsonElement("createdAt")]
+    //public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
